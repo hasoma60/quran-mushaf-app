@@ -242,7 +242,7 @@ class QuranDb {
     int limit = 50,
   }) async {
     final rows = await _db.customSelect(
-      'SELECT rowid, snippet(ayahs_fts, 0, "‹", "›", "…", 24) AS s '
+      "SELECT rowid, snippet(ayahs_fts, 0, '‹', '›', '…', 24) AS s "
       'FROM ayahs_fts WHERE ayahs_fts MATCH ? ORDER BY rowid LIMIT ?',
       variables: [Variable.withString(ftsQuery), Variable.withInt(limit)],
     ).get();
@@ -257,7 +257,7 @@ class QuranDb {
     int limit = 30,
   }) async {
     final rows = await _db.customSelect(
-      'SELECT rowid, snippet(tafsir_fts, 0, "‹", "›", "…", 20) AS s '
+      "SELECT rowid, snippet(tafsir_fts, 0, '‹', '›', '…', 20) AS s "
       'FROM tafsir_fts WHERE tafsir_fts MATCH ? LIMIT ?',
       variables: [Variable.withString(ftsQuery), Variable.withInt(limit)],
     ).get();

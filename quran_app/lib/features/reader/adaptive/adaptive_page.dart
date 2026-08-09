@@ -88,7 +88,7 @@ class _PageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final segments = buildPageSegments(data);
-    final lastSurah = data.surahNames.last;
+    final topSurah = data.surahNames.first;
     final rubInHizb = ((data.rub - 1) % 4) + 1;
 
     return SafeArea(
@@ -97,7 +97,7 @@ class _PageBody extends StatelessWidget {
           _ChromeBar(
             theme: theme,
             right: data.juzName,
-            left: 'سُورَةُ ${lastSurah.nameAr}',
+            left: 'سُورَةُ ${topSurah.nameAr}',
             actions: onChromeAction == null
                 ? null
                 : [
