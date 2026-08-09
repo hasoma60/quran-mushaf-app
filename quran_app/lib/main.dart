@@ -1,9 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 import 'app.dart';
+import 'bootstrap.dart';
+import 'core/db/db_providers.dart';
+import 'core/db/quran_db.dart';
+import 'core/db/user_db.dart';
+import 'core/settings/settings_providers.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: QuranApp()));
+
+  // sqlite3 يحتاج مجلدًا مؤقتًا مسموحًا على أندرويد.
+  sqlite3.tempDirectory = (await getTemporaryDirectory()).path;
+
+  final prefs = await SharedPreferences.getInstance();
+  final quranDbFile = await ensureQuranDatabase();
+  final quranDb = QuranDb(quranDbFile);
+  final userDb = UserDb(await userDatabaseFile());
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPrefsProvider.overrideWithValue(prefs),
+        quranDbProvider.overrideWithValue(quranDb),
+        userDbProvider.overrideWithValue(userDb),
+      ],
+      child: const QuranApp(),
+    ),
+  );
 }

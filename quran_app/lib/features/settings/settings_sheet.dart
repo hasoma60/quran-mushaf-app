@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/settings/settings_providers.dart';
+import '../../core/theme/mushaf_theme.dart';
+
+/// ورقة الإعدادات: السمة، حجم الخط، إبقاء الشاشة مضاءة.
+Future<void> showSettingsSheet(BuildContext context, WidgetRef ref) {
+  return showModalBottomSheet(
+    context: context,
+    backgroundColor: ref.read(mushafThemeProvider).paper,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => const SettingsSheet(),
+  );
+}
+
+class SettingsSheet extends ConsumerWidget {
+  const SettingsSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(mushafThemeProvider);
+    final fontSize = ref.watch(fontSizeProvider);
+    final keepAwake = ref.watch(keepAwakeProvider);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'إعدادات العرض',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: theme.uiText,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('السمة', style: TextStyle(color: theme.uiText)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (final preset in MushafTheme.presets)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () =>
+                            ref.read(mushafThemeProvider.notifier).set(preset),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: preset.paper,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: preset.id == theme.id
+                                  ? theme.marker
+                                  : preset.frame,
+                              width: preset.id == theme.id ? 2.5 : 1,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                'قرآن',
+                                style: TextStyle(
+                                  color: preset.quranText,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                preset.nameAr,
+                                style: TextStyle(
+                                  color: preset.uiText,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text('حجم الخط', style: TextStyle(color: theme.uiText)),
+            Row(
+              children: [
+                Icon(Icons.text_decrease, color: theme.uiText, size: 20),
+                Expanded(
+                  child: Slider(
+                    value: fontSize,
+                    min: FontSizeNotifier.min,
+                    max: FontSizeNotifier.max,
+                    divisions: 12,
+                    activeColor: theme.marker,
+                    onChanged: (v) =>
+                        ref.read(fontSizeProvider.notifier).set(v),
+                  ),
+                ),
+                Icon(Icons.text_increase, color: theme.uiText, size: 26),
+              ],
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('إبقاء الشاشة مضاءة',
+                  style: TextStyle(color: theme.uiText)),
+              value: keepAwake,
+              activeThumbColor: theme.marker,
+              onChanged: (v) => ref.read(keepAwakeProvider.notifier).set(v),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
