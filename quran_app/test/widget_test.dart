@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:quran_app/main.dart';
+import 'package:quran_app/core/settings/settings_providers.dart';
+import 'package:quran_app/features/search/search_providers.dart';
+import 'package:quran_app/features/settings/settings_sheet.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('settings sheet renders Arabic RTL with theme presets',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPrefsProvider.overrideWithValue(prefs)],
+        child: const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: SettingsSheet()),
+          ),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('إعدادات العرض'), findsOneWidget);
+    expect(find.text('المصحف'), findsOneWidget);
+    expect(find.text('ليلي'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final context = tester.element(find.byType(SettingsSheet));
+    expect(Directionality.of(context), TextDirection.rtl);
+  });
+
+  test('FTS query builder adds prefix to last token', () {
+    expect(buildFtsQuery('السماء انشقت'), '"السماء" "انشقت"*');
+    expect(buildFtsQuery('الرحمن'), '"الرحمن"*');
+    expect(buildFtsQuery(''), '');
   });
 }

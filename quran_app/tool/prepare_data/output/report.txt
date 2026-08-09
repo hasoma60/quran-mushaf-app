@@ -1,0 +1,14 @@
+[OK ] surahs: 114 (expected 114)
+[OK ] ayahs: 6236 (expected 6236)
+[OK ] pages: 604 (expected 604)
+[OK ] juzs: 30 (expected 30)
+[OK ] words: 83665
+[OK ] ayah markers: 6236 (expected 6236)
+[OK ] glossed ayahs: 3655
+[OK ] glosses: 5966
+[OK ] tafsir 'التفسير الميسر' rows/coverage: 5278/6236
+[OK ] tafsir 'تفسير ابن كثير' rows/coverage: 6000/6236
+[OK ] FTS 'انشقت' includes 84:1: True (expected True)
+[OK ] page 589 word count: 116
+[OK ] 589 starts with إذا السماء انشقت: اذا السماء انشقت
+[OK ] db size MB: 38.1
