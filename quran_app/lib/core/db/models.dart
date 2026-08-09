@@ -133,6 +133,7 @@ class QuranPageData {
     required this.hizb,
     required this.rub,
     required this.surahNames,
+    this.glossedWordIds = const {},
   });
 
   final int page;
@@ -146,4 +147,7 @@ class QuranPageData {
 
   /// أسماء السور الظاهرة في الصفحة مرتبة بترتيب المصحف.
   final List<Surah> surahNames;
+
+  /// كلمات الصفحة التي لها شرح في «كلمات القرآن» — للتلوين والنقر الدقيق.
+  final Set<int> glossedWordIds;
 }

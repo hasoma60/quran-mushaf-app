@@ -307,6 +307,9 @@ CREATE TABLE word_glosses(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ayah_id INTEGER NOT NULL,
   seq INTEGER NOT NULL, phrase TEXT NOT NULL, phrase_plain TEXT NOT NULL,
   meaning TEXT NOT NULL);
+CREATE TABLE word_gloss_links(
+  word_id INTEGER PRIMARY KEY, ayah_id INTEGER NOT NULL, seq INTEGER NOT NULL);
+CREATE INDEX idx_links_ayah ON word_gloss_links(ayah_id);
 CREATE TABLE tafsir_books(
   id INTEGER PRIMARY KEY, name_ar TEXT NOT NULL, bundled INTEGER NOT NULL);
 CREATE TABLE tafsirs(
@@ -321,7 +324,7 @@ CREATE INDEX idx_tafsirs_lookup ON tafsirs(book_id, from_ayah_id, to_ayah_id);
 CREATE VIRTUAL TABLE ayahs_fts USING fts5(
   text_plain, content='ayahs', content_rowid='id', tokenize='unicode61');
 CREATE VIRTUAL TABLE tafsir_fts USING fts5(
-  text_plain, content='', tokenize='unicode61');
+  text_plain, tokenize='unicode61');
 """
 
 
@@ -431,6 +434,45 @@ def build_db(chapters, pages, meanings, tafsir_texts):
         "INSERT INTO word_glosses(ayah_id, seq, phrase, phrase_plain, meaning)"
         " VALUES(?,?,?,?,?)", gloss_rows)
 
+    # ربط كل شرح بكلمات الآية الفعلية (مع التسامح في سوابق الكلمة و/ف/ال...)
+    def token_variants(t):
+        vs = {t}
+        for pre in ("و", "ف"):
+            if t.startswith(pre) and len(t) > 2:
+                vs.add(t[1:])
+        more = set()
+        for v in vs:
+            for pre in ("ال", "لل", "ب", "ل", "ك"):
+                if v.startswith(pre) and len(v) - len(pre) >= 2:
+                    more.add(v[len(pre):])
+        return vs
+
+    cur.execute("""SELECT w.id, w.ayah_id, w.text_uthmani FROM words w
+                   WHERE w.is_ayah_marker = 0 ORDER BY w.id""")
+    words_by_ayah = {}
+    for wid, aid, wtext in cur.fetchall():
+        words_by_ayah.setdefault(aid, []).append(
+            (wid, normalize_ar(wtext or "")))
+
+    link_rows = []
+    linked = set()
+    cur.execute(
+        "SELECT ayah_id, seq, phrase_plain FROM word_glosses ORDER BY ayah_id, seq")
+    for aid, seq, phrase_plain in cur.fetchall():
+        ptoks = [t for t in phrase_plain.split() if len(t) >= 2]
+        if not ptoks:
+            continue
+        pvariants = [token_variants(t) for t in ptoks]
+        for wid, wplain in words_by_ayah.get(aid, []):
+            if wid in linked or not wplain:
+                continue
+            wv = token_variants(wplain)
+            if any(wv & pv for pv in pvariants):
+                link_rows.append((wid, aid, seq))
+                linked.add(wid)
+    cur.executemany(
+        "INSERT OR IGNORE INTO word_gloss_links VALUES(?,?,?)", link_rows)
+
     # tafsirs — compress consecutive verses sharing identical text
     cur.executemany("INSERT INTO tafsir_books VALUES(?,?,?)", TAFSIR_BOOKS)
     for book_id, texts in tafsir_texts.items():
@@ -505,12 +547,20 @@ def validate(db_path):
     check("ayah markers", q("SELECT COUNT(*) FROM words WHERE is_ayah_marker=1").fetchone()[0], 6236)
     check("glossed ayahs", q("SELECT COUNT(DISTINCT ayah_id) FROM word_glosses").fetchone()[0])
     check("glosses", q("SELECT COUNT(*) FROM word_glosses").fetchone()[0])
+    check("gloss-linked words", q("SELECT COUNT(*) FROM word_gloss_links").fetchone()[0])
+    unlinked = q("""SELECT COUNT(*) FROM word_glosses g WHERE NOT EXISTS(
+                    SELECT 1 FROM word_gloss_links l
+                    WHERE l.ayah_id=g.ayah_id AND l.seq=g.seq)""").fetchone()[0]
+    check("glosses with no linked word", unlinked)
     for bid, name, _ in TAFSIR_BOOKS:
         n = q("SELECT COUNT(*) FROM tafsirs WHERE book_id=?", (bid,)).fetchone()[0]
         cov = q("""SELECT COUNT(*) FROM ayahs a WHERE EXISTS(
                    SELECT 1 FROM tafsirs t WHERE t.book_id=? AND
                    a.id BETWEEN t.from_ayah_id AND t.to_ayah_id)""", (bid,)).fetchone()[0]
         check(f"tafsir '{name}' rows/coverage", f"{n}/{cov}")
+    snip = q("""SELECT snippet(tafsir_fts, 0, '<', '>', '..', 10)
+                FROM tafsir_fts WHERE tafsir_fts MATCH '"يخادعون"*' LIMIT 1""").fetchone()
+    check("tafsir snippet non-null for يخادعون", snip is not None and snip[0] is not None, True)
     hits = q("SELECT rowid FROM ayahs_fts WHERE ayahs_fts MATCH 'انشقت'").fetchall()
     keys = {
         q("SELECT surah_id || ':' || ayah_num FROM ayahs WHERE id=?", (h[0],)).fetchone()[0]

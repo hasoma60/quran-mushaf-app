@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/arabic/arabic_normalizer.dart';
 import '../../core/db/models.dart';
 import '../../core/theme/mushaf_theme.dart';
 import '../reader/adaptive/page_segments.dart';
@@ -23,14 +22,12 @@ class WordMeaningPopup {
     required Rect wordRect,
     required List<WordGloss> ayahGlosses,
     required MushafTheme theme,
+    WordGloss? exactGloss,
   }) {
     dismiss();
 
-    final tappedPlain = normalizeArabic(word.textUthmani ?? word.textHafs);
-    final matches = ayahGlosses
-        .where((g) =>
-            g.phrasePlain.contains(tappedPlain) && tappedPlain.isNotEmpty)
-        .toList();
+    // الشرح المرتبط بالكلمة نفسها إن وُجد، وإلا فمعاني كلمات الآية.
+    final matches = exactGloss != null ? [exactGloss] : const <WordGloss>[];
     final toShow = matches.isNotEmpty ? matches : ayahGlosses;
 
     final overlay = Overlay.of(context);
@@ -122,7 +119,7 @@ class _PopupCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    'معاني كلمات الآية:',
+                    'لا شرح لهذه الكلمة — معاني كلمات أخرى في الآية:',
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.uiText.withValues(alpha: 0.7),

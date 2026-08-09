@@ -34,6 +34,7 @@ class QuranTextRun extends StatefulWidget {
     this.markerScale = 0.92,
     this.textColor,
     this.useDrawnMarkers = true,
+    this.glossedWordIds = const {},
   });
 
   final List<PageWord> words;
@@ -58,6 +59,9 @@ class QuranTextRun extends StatefulWidget {
   /// رسم شارة رقم الآية يدويًا (وضع القراءة المتكيفة) —
   /// خطوط صفحات المصحف V2 تحوي العلامة كحرف جاهز فلا تحتاجها.
   final bool useDrawnMarkers;
+
+  /// كلمات لها شرح — تُلوَّن بلون مميز ليعرف القارئ أن لها معنى.
+  final Set<int> glossedWordIds;
 
   @override
   State<QuranTextRun> createState() => _QuranTextRunState();
@@ -87,6 +91,8 @@ class _QuranTextRunState extends State<QuranTextRun> {
           word.isAyahMarker && widget.markedAyahIds.contains(word.ayahId);
       if (word.isAyahMarker && widget.useDrawnMarkers) {
         // أرقام نصية صغيرة والحلقة المزخرفة تُرسم خلفها.
+        final digitScale =
+            text.length >= 3 ? 0.52 : (text.length == 2 ? 0.64 : 0.76);
         final padded = '   $text   ';
         _starts.add(buffer.length);
         buffer.write(padded);
@@ -95,7 +101,7 @@ class _QuranTextRunState extends State<QuranTextRun> {
           text: '$padded${widget.separator}',
           style: TextStyle(
             color: widget.theme.marker,
-            fontSize: widget.fontSize * 0.58,
+            fontSize: widget.fontSize * digitScale,
             fontWeight: FontWeight.w700,
             fontFamily: null,
           ),
@@ -106,6 +112,8 @@ class _QuranTextRunState extends State<QuranTextRun> {
       _starts.add(buffer.length);
       buffer.write(text);
       _ends.add(buffer.length);
+      final isGlossed =
+          !word.isAyahMarker && widget.glossedWordIds.contains(word.id);
       children.add(TextSpan(
         text: '$text${widget.separator}',
         style: word.isAyahMarker
@@ -115,7 +123,9 @@ class _QuranTextRunState extends State<QuranTextRun> {
                 decoration: isMarked ? TextDecoration.underline : null,
                 decorationColor: widget.theme.marker,
               )
-            : null,
+            : (isGlossed
+                ? TextStyle(color: widget.theme.glossedText)
+                : null),
       ));
       buffer.write(widget.separator);
     }
@@ -132,7 +142,7 @@ class _QuranTextRunState extends State<QuranTextRun> {
 
   int? _wordIndexAt(Offset localPosition) {
     final paragraph = _paragraph;
-    if (paragraph == null) return null;
+    if (paragraph == null || _starts.isEmpty) return null;
     final position = paragraph.getPositionForOffset(localPosition);
     final offset = position.offset;
     var lo = 0, hi = _starts.length - 1;
@@ -146,7 +156,12 @@ class _QuranTextRunState extends State<QuranTextRun> {
         return mid;
       }
     }
-    return null;
+    // النقرة وقعت في فاصل بين كلمتين — نلتقط الأقرب.
+    final after = lo.clamp(0, _starts.length - 1);
+    final before = (lo - 1).clamp(0, _starts.length - 1);
+    final distAfter = (_starts[after] - offset).abs();
+    final distBefore = (offset - _ends[before]).abs();
+    return distBefore <= distAfter ? before : after;
   }
 
   Rect? _wordRectLocal(int index) {
@@ -200,7 +215,7 @@ class _QuranTextRunState extends State<QuranTextRun> {
         if (rect == null) continue;
         rings.add(AyahRing(
           center: rect.center,
-          radius: widget.fontSize * 0.52,
+          radius: widget.fontSize * 0.62,
           marked: widget.markedAyahIds.contains(word.ayahId),
         ));
       }

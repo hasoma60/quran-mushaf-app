@@ -5,6 +5,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/db/models.dart';
 import '../../core/settings/settings_providers.dart';
+import '../audio/audio_controller.dart';
 import '../audio/mini_player.dart';
 import '../bookmarks/bookmarks_screen.dart';
 import '../navigation_index/index_screen.dart';
@@ -54,13 +55,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       await showAyahActionSheet(context, ref, word.ayahId);
       return;
     }
+    final db = ref.read(quranDbProvider);
+    final exact = await db.glossForWordId(word.id);
     final glosses =
-        await ref.read(quranDbProvider).glossesForAyah(word.ayahId);
+        exact != null ? const <WordGloss>[] : await db.glossesForAyah(word.ayahId);
     if (!mounted) return;
     WordMeaningPopup.show(
       context: context,
       word: word,
       wordRect: rect,
+      exactGloss: exact,
       ayahGlosses: glosses,
       theme: ref.read(mushafThemeProvider),
     );
@@ -107,9 +111,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       WakelockPlus.toggle(enable: enabled);
     });
 
-    return Scaffold(
+    // شريط التشغيل يُركّب فقط أثناء التلاوة — وجوده فارغًا يسلب الصفحة
+    // هامش شريط التنقل السفلي فتختفي أسفلها خلفه.
+    final audioActive = ref.watch(audioControllerProvider) != null;
+
+    return PopScope(
+      // زر الرجوع لا يغلق التطبيق — يفتح الفهرس بدلًا من ذلك.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          WordMeaningPopup.dismiss();
+          Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const IndexScreen()));
+        }
+      },
+      child: Scaffold(
       backgroundColor: theme.paper,
-      bottomNavigationBar: const MiniPlayer(),
+      bottomNavigationBar: audioActive ? const MiniPlayer() : null,
       body: controller == null
           ? const Center(child: CircularProgressIndicator())
           : PageView.builder(
@@ -135,6 +153,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                           onChromeAction: _onChromeAction,
                         ),
             ),
+      ),
     );
   }
 }

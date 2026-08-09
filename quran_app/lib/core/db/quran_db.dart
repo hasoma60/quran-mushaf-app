@@ -90,6 +90,13 @@ class QuranDb {
     final first = ayahs.values.first;
     final juzName = await _juzName(first.juz);
 
+    final linkRows = await _db.customSelect(
+      'SELECT l.word_id FROM word_gloss_links l '
+      'JOIN words w ON w.id = l.word_id WHERE w.page = ?1 OR w.v2page = ?1',
+      variables: [Variable.withInt(page)],
+    ).get();
+    final glossedIds = {for (final r in linkRows) r.read<int>('word_id')};
+
     return QuranPageData(
       page: page,
       words: words,
@@ -100,6 +107,7 @@ class QuranDb {
       hizb: first.hizb,
       rub: first.rub,
       surahNames: surahs,
+      glossedWordIds: glossedIds,
     );
   }
 
@@ -200,6 +208,14 @@ class QuranDb {
     ];
   }
 
+  Future<List<int>> surahIdsOfPage(int page) async {
+    final rows = await _db.customSelect(
+      'SELECT DISTINCT surah_id FROM ayahs WHERE page = ?',
+      variables: [Variable.withInt(page)],
+    ).get();
+    return [for (final r in rows) r.read<int>('surah_id')];
+  }
+
   Future<int?> pageOfSurah(int surahId) async {
     final rows = await _db.customSelect(
       'SELECT start_page FROM surahs WHERE id = ?',
@@ -211,6 +227,25 @@ class QuranDb {
   // -------------------------------------------------------------------------
   // معاني الكلمات
   // -------------------------------------------------------------------------
+
+  /// الشرح المرتبط بكلمة بعينها (إن وُجد).
+  Future<WordGloss?> glossForWordId(int wordId) async {
+    final rows = await _db.customSelect(
+      'SELECT g.* FROM word_gloss_links l '
+      'JOIN word_glosses g ON g.ayah_id = l.ayah_id AND g.seq = l.seq '
+      'WHERE l.word_id = ?',
+      variables: [Variable.withInt(wordId)],
+    ).get();
+    if (rows.isEmpty) return null;
+    final r = rows.first;
+    return WordGloss(
+      ayahId: r.read<int>('ayah_id'),
+      seq: r.read<int>('seq'),
+      phrase: r.read<String>('phrase'),
+      phrasePlain: r.read<String>('phrase_plain'),
+      meaning: r.read<String>('meaning'),
+    );
+  }
 
   Future<List<WordGloss>> glossesForAyah(int ayahId) async {
     final rows = await _db.customSelect(
@@ -274,7 +309,10 @@ class QuranDb {
     ).get();
     return [
       for (final r in rows)
-        (ayahId: r.read<int>('rowid'), snippet: r.read<String>('s')),
+        (
+          ayahId: r.read<int>('rowid'),
+          snippet: r.readNullable<String>('s') ?? '',
+        ),
     ];
   }
 
@@ -289,7 +327,10 @@ class QuranDb {
     ).get();
     return [
       for (final r in rows)
-        (tafsirId: r.read<int>('rowid'), snippet: r.read<String>('s')),
+        (
+          tafsirId: r.read<int>('rowid'),
+          snippet: r.readNullable<String>('s') ?? '',
+        ),
     ];
   }
 

@@ -65,6 +65,23 @@ class ReaderModeNotifier extends Notifier<ReaderMode> {
 final readerModeProvider =
     NotifierProvider<ReaderModeNotifier, ReaderMode>(ReaderModeNotifier.new);
 
+/// تمييز الكلمات التي لها شرح بلون مختلف.
+class HighlightGlossedNotifier extends Notifier<bool> {
+  static const _key = 'highlightGlossed';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_key) ?? true;
+
+  void set(bool value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setBool(_key, value);
+  }
+}
+
+final highlightGlossedProvider =
+    NotifierProvider<HighlightGlossedNotifier, bool>(
+        HighlightGlossedNotifier.new);
+
 /// إبقاء الشاشة مضاءة أثناء القراءة.
 class KeepAwakeNotifier extends Notifier<bool> {
   static const _key = 'keepAwake';

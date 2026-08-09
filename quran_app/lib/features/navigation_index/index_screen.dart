@@ -6,6 +6,14 @@ import '../../core/db/db_providers.dart';
 import '../../core/settings/settings_providers.dart';
 import '../reader/reader_providers.dart';
 
+/// يفتح السورة عند آخر موضع قراءة داخلها إن وُجد، وإلا عند أولها.
+Future<void> openSurah(WidgetRef ref, int surahId, int startPage) async {
+  final saved =
+      await ref.read(userDbProvider).getState('surahLast:$surahId');
+  final page = int.tryParse(saved ?? '') ?? startPage;
+  ref.read(currentPageProvider.notifier).set(page);
+}
+
 /// فهرس المصحف: السور، الأجزاء، والانتقال المباشر لصفحة.
 class IndexScreen extends ConsumerWidget {
   const IndexScreen({super.key});
@@ -74,9 +82,9 @@ class _SurahTab extends ConsumerWidget {
               'ص ${toArabicDigits(s.startPage)}',
               style: TextStyle(color: theme.marker, fontSize: 14),
             ),
-            onTap: () {
-              ref.read(currentPageProvider.notifier).set(s.startPage);
-              Navigator.pop(context);
+            onTap: () async {
+              await openSurah(ref, s.id, s.startPage);
+              if (context.mounted) Navigator.pop(context);
             },
           );
         },

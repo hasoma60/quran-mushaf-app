@@ -157,6 +157,20 @@ class SettingsSheet extends ConsumerWidget {
               activeThumbColor: theme.marker,
               onChanged: (v) => ref.read(keepAwakeProvider.notifier).set(v),
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('تمييز الكلمات المشروحة بلون',
+                  style: TextStyle(color: theme.uiText)),
+              subtitle: Text(
+                'الكلمات الملونة لها معنى في «كلمات القرآن» — انقرها لعرضه',
+                style: TextStyle(
+                    color: theme.uiText.withValues(alpha: 0.6), fontSize: 12),
+              ),
+              value: ref.watch(highlightGlossedProvider),
+              activeThumbColor: theme.glossedText,
+              onChanged: (v) =>
+                  ref.read(highlightGlossedProvider.notifier).set(v),
+            ),
             const SizedBox(height: 8),
             Builder(builder: (context) {
               final page = ref.watch(currentPageProvider);

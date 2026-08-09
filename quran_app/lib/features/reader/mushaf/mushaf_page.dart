@@ -35,6 +35,7 @@ class MushafPage extends ConsumerWidget {
     final dataAsync = ref.watch(pageDataProvider(page));
     final highlightedAyah = ref.watch(highlightedAyahProvider);
     final marked = ref.watch(markedAyahIdsProvider).value ?? const <int>{};
+    final showGlossed = ref.watch(highlightGlossedProvider);
 
     return RepaintBoundary(
       child: ColoredBox(
@@ -63,6 +64,7 @@ class MushafPage extends ConsumerWidget {
                     ? highlightedAyah?.ayahId
                     : null,
                 markedAyahIds: marked,
+                glossedWordIds: showGlossed ? data.glossedWordIds : const {},
                 onWordTap: onWordTap,
                 onAyahLongPress: onAyahLongPress,
                 onChromeAction: onChromeAction,
@@ -102,6 +104,7 @@ class _MushafBody extends StatelessWidget {
     required this.theme,
     required this.highlightedAyah,
     required this.markedAyahIds,
+    this.glossedWordIds = const {},
     this.onWordTap,
     this.onAyahLongPress,
     this.onChromeAction,
@@ -111,6 +114,7 @@ class _MushafBody extends StatelessWidget {
   final MushafTheme theme;
   final int? highlightedAyah;
   final Set<int> markedAyahIds;
+  final Set<int> glossedWordIds;
   final WordTapCallback? onWordTap;
   final AyahLongPressCallback? onAyahLongPress;
   final ValueChanged<ChromeAction>? onChromeAction;
@@ -233,6 +237,7 @@ class _MushafBody extends StatelessWidget {
             lineHeight: 1.4,
             markerScale: 1.0,
             useDrawnMarkers: false,
+            glossedWordIds: glossedWordIds,
             highlightedAyahId: highlightedAyah,
             markedAyahIds: markedAyahIds,
             onWordTap: onWordTap,

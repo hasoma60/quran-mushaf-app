@@ -14,6 +14,7 @@ class MushafTheme {
     required this.frameFill,
     required this.uiText,
     required this.highlight,
+    required this.glossedText,
     required this.brightness,
   });
 
@@ -43,6 +44,9 @@ class MushafTheme {
   /// تظليل الآية (عند التشغيل الصوتي أو القفز من البحث).
   final Color highlight;
 
+  /// لون الكلمات التي لها شرح في «كلمات القرآن» (اختياري من الإعدادات).
+  final Color glossedText;
+
   final Brightness brightness;
 
   static const mushaf = MushafTheme(
@@ -57,6 +61,7 @@ class MushafTheme {
     frameFill: Color(0xFFEDEAE2),
     uiText: Color(0xFF1A1A1A),
     highlight: Color(0x33FFC107),
+    glossedText: Color(0xFF0B5FA5),
     brightness: Brightness.light,
   );
 
@@ -72,6 +77,7 @@ class MushafTheme {
     frameFill: Color(0xFFF6F6F6),
     uiText: Color(0xFF111111),
     highlight: Color(0x3300BFA5),
+    glossedText: Color(0xFF0B5FA5),
     brightness: Brightness.light,
   );
 
@@ -87,6 +93,7 @@ class MushafTheme {
     frameFill: Color(0xFFEBDCBF),
     uiText: Color(0xFF3E2C1C),
     highlight: Color(0x338D6E63),
+    glossedText: Color(0xFF0F5E8C),
     brightness: Brightness.light,
   );
 
@@ -102,6 +109,7 @@ class MushafTheme {
     frameFill: Color(0xFF1A1A16),
     uiText: Color(0xFFE0E0E0),
     highlight: Color(0x33FFD54F),
+    glossedText: Color(0xFF64B5F6),
     brightness: Brightness.dark,
   );
 

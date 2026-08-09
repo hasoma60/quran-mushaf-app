@@ -37,6 +37,7 @@ class AdaptivePage extends ConsumerWidget {
     final dataAsync = ref.watch(pageDataProvider(page));
     final highlightedAyah = ref.watch(highlightedAyahProvider);
     final marked = ref.watch(markedAyahIdsProvider).value ?? const <int>{};
+    final showGlossed = ref.watch(highlightGlossedProvider);
 
     return RepaintBoundary(
       child: ColoredBox(
@@ -55,6 +56,7 @@ class AdaptivePage extends ConsumerWidget {
             highlightedAyah:
                 highlightedAyah?.page == page ? highlightedAyah?.ayahId : null,
             markedAyahIds: marked,
+            glossedWordIds: showGlossed ? data.glossedWordIds : const {},
             onWordTap: onWordTap,
             onAyahLongPress: onAyahLongPress,
             onChromeAction: onChromeAction,
@@ -72,6 +74,7 @@ class _PageBody extends StatelessWidget {
     required this.fontSize,
     required this.highlightedAyah,
     required this.markedAyahIds,
+    this.glossedWordIds = const {},
     this.onWordTap,
     this.onAyahLongPress,
     this.onChromeAction,
@@ -82,6 +85,7 @@ class _PageBody extends StatelessWidget {
   final double fontSize;
   final int? highlightedAyah;
   final Set<int> markedAyahIds;
+  final Set<int> glossedWordIds;
   final WordTapCallback? onWordTap;
   final AyahLongPressCallback? onAyahLongPress;
   final ValueChanged<ChromeAction>? onChromeAction;
@@ -124,6 +128,7 @@ class _PageBody extends StatelessWidget {
                           theme: theme,
                           highlightedAyahId: highlightedAyah,
                           markedAyahIds: markedAyahIds,
+                          glossedWordIds: glossedWordIds,
                           onWordTap: onWordTap,
                           onAyahLongPress: onAyahLongPress,
                         ),

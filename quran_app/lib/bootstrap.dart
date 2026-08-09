@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// إصدار بيانات القرآن المضمنة — يُرفع عند إعادة بناء quran.db لإعادة النسخ.
-const quranDataVersion = 2;
+const quranDataVersion = 3;
 
 /// ينسخ quran.db من الأصول (بصيغة gzip) إلى مجلد التطبيق في أول تشغيل.
 ///

@@ -81,8 +81,15 @@ class CurrentPageNotifier extends Notifier<int> {
     if (page < 1 || page > 604 || page == state) return;
     state = page;
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(seconds: 1), () {
-      ref.read(userDbProvider).setState(stateKey, '$page');
+    _saveTimer = Timer(const Duration(seconds: 1), () async {
+      final userDb = ref.read(userDbProvider);
+      await userDb.setState(stateKey, '$page');
+      // موضع القراءة الأخير داخل كل سورة — للعودة إليه من الفهرس.
+      final surahIds =
+          await ref.read(quranDbProvider).surahIdsOfPage(page);
+      for (final id in surahIds) {
+        await userDb.setState('surahLast:$id', '$page');
+      }
     });
     // تسخين الصفحات المجاورة مسبقًا لتقليب فوري.
     for (final p in [page - 1, page + 1, page + 2]) {
