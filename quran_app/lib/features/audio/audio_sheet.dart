@@ -63,7 +63,7 @@ class _AudioSheetState extends ConsumerState<_AudioSheet> {
           final key = AudioDownloader.keyOf(reciter.id, surah.id);
           final progress = downloads[key];
 
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,

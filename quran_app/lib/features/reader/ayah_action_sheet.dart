@@ -24,6 +24,7 @@ Future<void> showAyahActionSheet(
   final ayah = await db.ayahById(ayahId);
   if (ayah == null || !context.mounted) return;
   final surahs = await db.allSurahs();
+  final bookmarked = await userDb.isBookmarked(ayahId);
   if (!context.mounted) return;
   final surah = surahs.firstWhere((s) => s.id == ayah.surahId);
   final reference = 'سورة ${surah.nameAr} — الآية ${toArabicDigits(ayah.ayahNum)}';
@@ -32,11 +33,17 @@ Future<void> showAyahActionSheet(
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: theme.paper,
+    isScrollControlled: true,
+    useSafeArea: true,
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+    ),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (sheetContext) => SafeArea(
-      child: Column(
+      child: SingleChildScrollView(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
@@ -76,11 +83,25 @@ Future<void> showAyahActionSheet(
             },
           ),
           ListTile(
-            leading: Icon(Icons.bookmark_add_outlined, color: theme.marker),
-            title: const Text('علامة مرجعية (إضافة/إزالة)'),
+            leading: Icon(
+              bookmarked ? Icons.bookmark : Icons.bookmark_add_outlined,
+              color: theme.marker,
+            ),
+            title: Text(
+                bookmarked ? 'إزالة العلامة المرجعية' : 'إضافة علامة مرجعية'),
             onTap: () async {
-              await userDb.toggleBookmark(ayahId);
+              final added = await userDb.toggleBookmark(ayahId);
               if (sheetContext.mounted) Navigator.pop(sheetContext);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(added
+                        ? '✓ أُضيفت العلامة المرجعية'
+                        : 'أُزيلت العلامة المرجعية'),
+                    duration: const Duration(milliseconds: 1500),
+                  ),
+                );
+              }
             },
           ),
           ListTile(
@@ -129,6 +150,7 @@ Future<void> showAyahActionSheet(
             },
           ),
         ],
+        ),
       ),
     ),
   );

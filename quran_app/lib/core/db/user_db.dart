@@ -66,16 +66,25 @@ class UserDb extends _$UserDb {
       .watch()
       .map((rows) => rows.map((b) => b.ayahId).toSet());
 
-  Future<void> toggleBookmark(int ayahId, {int color = 0}) async {
+  /// يعيد true إذا أُضيفت العلامة، وfalse إذا أُزيلت.
+  Future<bool> toggleBookmark(int ayahId, {int color = 0}) async {
     final existing = await (select(bookmarks)
           ..where((b) => b.ayahId.equals(ayahId)))
         .get();
     if (existing.isEmpty) {
       await into(bookmarks)
           .insert(BookmarksCompanion.insert(ayahId: ayahId, color: Value(color)));
-    } else {
-      await (delete(bookmarks)..where((b) => b.ayahId.equals(ayahId))).go();
+      return true;
     }
+    await (delete(bookmarks)..where((b) => b.ayahId.equals(ayahId))).go();
+    return false;
+  }
+
+  Future<bool> isBookmarked(int ayahId) async {
+    final rows = await (select(bookmarks)
+          ..where((b) => b.ayahId.equals(ayahId)))
+        .get();
+    return rows.isNotEmpty;
   }
 
   // -------------------------------------------------------------------------

@@ -11,6 +11,11 @@ Future<void> showSettingsSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet(
     context: context,
     backgroundColor: ref.read(mushafThemeProvider).paper,
+    isScrollControlled: true,
+    useSafeArea: true,
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+    ),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -28,12 +33,23 @@ class SettingsSheet extends ConsumerWidget {
     final keepAwake = ref.watch(keepAwakeProvider);
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Center(
+              child: Container(
+                width: 44,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: theme.frame,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
             Text(
               'إعدادات العرض',
               textAlign: TextAlign.center,

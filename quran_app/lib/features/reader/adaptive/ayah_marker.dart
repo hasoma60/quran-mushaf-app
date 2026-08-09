@@ -81,7 +81,7 @@ void paintAyahOrnament(
 
   if (marked) {
     canvas.drawCircle(
-        center, r * 0.86, Paint()..color = color.withValues(alpha: 0.15));
+        center, r * 0.86, Paint()..color = color.withValues(alpha: 0.35));
   }
 
   canvas.drawCircle(center, r * 0.70, stroke);
