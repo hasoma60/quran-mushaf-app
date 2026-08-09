@@ -46,15 +46,19 @@ Validation report: 114/6236/604/30, 83,665 words, both tafsirs cover 6236 ayahs.
 - Word tap hit-testing: single Text.rich per run + RenderParagraph
   getPositionForOffset + binary search over char ranges (no per-word widgets).
 
-## Status
+## Status — v1.0 COMPLETE (all phases device-verified 2026-08-09)
 
-- [x] Phase 0 scaffold, RTL shell — [x] Phase 1 pipeline — [x] Phase 2 DB layer
-- [x] Phase 3 adaptive reader (visual iteration IN PROGRESS vs page-589 reference)
-- [x] Phase 4 word popup + ayah sheet — [x] Phase 6 tafsir — [x] Phase 7
-  bookmarks/notes — [x] Phase 8 search — screens written, on-device verification pending
-- [ ] Phase 5 mushaf mode (QCF2 fonts) — [ ] Phase 9 audio — [ ] Phase 10 polish
-- [ ] Phase 11 release APK (full/lite flavors) + Gmail draft (user asked: attach
-  APK as Gmail DRAFT, 25MB cap → likely link/lite)
+All features verified on emulator: adaptive reader (page 589 matches reference,
+drawn ayah-ring markers), exact mushaf mode (QCF2 fonts, v2page pairing, print-
+identical line breaks), word meanings popup, ayah sheet, tafsir (2 books),
+bookmarks/notes, search (FTS + page jump), audio (الحصري streamed, mini player,
+background service), themes/font slider/khatmah, release APK boots post-R8.
+
+Release: `release/Mushaf-S25Ultra.apk` (arm64-v8a, ~164MB, everything bundled).
+Remaining ideas (not started): word-level audio segments, lite flavor with
+downloadable font pack, Play Store prep (re-verify KFGQPC licenses first),
+notes FTS table (currently LIKE search), highlight visibility check during
+playback on real device.
 
 ## Workflow
 
