@@ -44,6 +44,27 @@ class ThemeNotifier extends Notifier<MushafTheme> {
 final mushafThemeProvider =
     NotifierProvider<ThemeNotifier, MushafTheme>(ThemeNotifier.new);
 
+/// وضع عرض الصفحة: متكيف (خط قابل للتكبير) أو مصحف مطابق (١٥ سطرًا).
+enum ReaderMode { adaptive, mushaf }
+
+class ReaderModeNotifier extends Notifier<ReaderMode> {
+  static const _key = 'readerMode';
+
+  @override
+  ReaderMode build() =>
+      ref.read(sharedPrefsProvider).getString(_key) == 'mushaf'
+          ? ReaderMode.mushaf
+          : ReaderMode.adaptive;
+
+  void set(ReaderMode mode) {
+    state = mode;
+    ref.read(sharedPrefsProvider).setString(_key, mode.name);
+  }
+}
+
+final readerModeProvider =
+    NotifierProvider<ReaderModeNotifier, ReaderMode>(ReaderModeNotifier.new);
+
 /// إبقاء الشاشة مضاءة أثناء القراءة.
 class KeepAwakeNotifier extends Notifier<bool> {
   static const _key = 'keepAwake';

@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/arabic/arabic_digits.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/settings/settings_providers.dart';
+import '../audio/audio_sheet.dart';
 import '../notes/note_editor.dart';
 import '../tafsir/tafsir_sheet.dart';
 import 'adaptive/page_segments.dart';
@@ -117,6 +118,14 @@ Future<void> showAyahActionSheet(
             onTap: () {
               Navigator.pop(sheetContext);
               SharePlus.instance.share(ShareParams(text: shareText));
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.headphones, color: theme.marker),
+            title: const Text('تشغيل التلاوة'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              showAudioSheet(context, ref, ayahId);
             },
           ),
         ],

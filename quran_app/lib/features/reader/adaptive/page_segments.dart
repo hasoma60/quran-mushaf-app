@@ -44,7 +44,10 @@ List<PageSegment> buildPageSegments(QuranPageData data) {
   }
 
   for (final word in data.words) {
-    final ayah = data.ayahs[word.ayahId]!;
+    // كلمات الصفحة المعيارية فقط (قد تتضمن البيانات كلمات صفحة V2 المجاورة).
+    if (word.page != data.page) continue;
+    final ayah = data.ayahs[word.ayahId];
+    if (ayah == null) continue;
     final isSurahStart = ayah.ayahNum == 1 && word.pos == 1;
     if (isSurahStart) {
       flushRun();
@@ -55,7 +58,8 @@ List<PageSegment> buildPageSegments(QuranPageData data) {
     }
     run.add(word);
     if (word.isAyahMarker) {
-      texts.add('۝${toArabicDigits(ayah.ayahNum)}');
+      // رقم الآية فقط — الشارة المزخرفة تُرسم في QuranTextRun.
+      texts.add(toArabicDigits(ayah.ayahNum));
     } else {
       texts.add(word.textHafs);
     }

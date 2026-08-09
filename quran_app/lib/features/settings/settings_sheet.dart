@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/arabic/arabic_digits.dart';
 import '../../core/settings/settings_providers.dart';
 import '../../core/theme/mushaf_theme.dart';
+import '../reader/reader_providers.dart';
 
 /// ورقة الإعدادات: السمة، حجم الخط، إبقاء الشاشة مضاءة.
 Future<void> showSettingsSheet(BuildContext context, WidgetRef ref) {
@@ -93,6 +95,26 @@ class SettingsSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+            Text('وضع العرض', style: TextStyle(color: theme.uiText)),
+            const SizedBox(height: 8),
+            SegmentedButton<ReaderMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ReaderMode.adaptive,
+                  label: Text('قراءة متكيفة'),
+                  icon: Icon(Icons.text_fields),
+                ),
+                ButtonSegment(
+                  value: ReaderMode.mushaf,
+                  label: Text('مصحف مطابق'),
+                  icon: Icon(Icons.auto_stories),
+                ),
+              ],
+              selected: {ref.watch(readerModeProvider)},
+              onSelectionChanged: (s) =>
+                  ref.read(readerModeProvider.notifier).set(s.first),
+            ),
+            const SizedBox(height: 16),
             Text('حجم الخط', style: TextStyle(color: theme.uiText)),
             Row(
               children: [
@@ -119,6 +141,39 @@ class SettingsSheet extends ConsumerWidget {
               activeThumbColor: theme.marker,
               onChanged: (v) => ref.read(keepAwakeProvider.notifier).set(v),
             ),
+            const SizedBox(height: 8),
+            Builder(builder: (context) {
+              final page = ref.watch(currentPageProvider);
+              final pct = (page / 604 * 100).round();
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.frameFill,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: theme.frame),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'ختمتي: الصفحة ${toArabicDigits(page)} من ٦٠٤ '
+                      '(${toArabicDigits(pct)}٪)',
+                      style: TextStyle(color: theme.uiText, fontSize: 14),
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: page / 604,
+                        minHeight: 6,
+                        color: theme.marker,
+                        backgroundColor: theme.paper,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),

@@ -49,6 +49,7 @@ class PageWord {
     required this.page,
     required this.textHafs,
     required this.isAyahMarker,
+    this.v2page,
     this.line15,
     this.textV2,
     this.textUthmani,
@@ -57,7 +58,12 @@ class PageWord {
   final int id;
   final int ayahId;
   final int pos;
+
+  /// صفحة التقسيم المعياري (وضع القراءة المتكيفة).
   final int page;
+
+  /// صفحة طبعة ١٤٢١هـ (خطوط V2) — قد تختلف عن [page] عند حدود الصفحات.
+  final int? v2page;
   final int? line15;
   final String textHafs;
   final String? textV2;

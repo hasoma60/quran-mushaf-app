@@ -24,7 +24,7 @@ class QuranDb {
 
   Future<QuranPageData> pageData(int page) async {
     final wordRows = await _db.customSelect(
-      'SELECT * FROM words WHERE page = ? ORDER BY id',
+      'SELECT * FROM words WHERE page = ?1 OR v2page = ?1 ORDER BY id',
       variables: [Variable.withInt(page)],
     ).get();
     final words = [
@@ -34,6 +34,7 @@ class QuranDb {
           ayahId: r.read<int>('ayah_id'),
           pos: r.read<int>('pos'),
           page: r.read<int>('page'),
+          v2page: r.readNullable<int>('v2page'),
           line15: r.readNullable<int>('line15'),
           textHafs: r.read<String>('text_hafs'),
           textV2: r.readNullable<String>('text_v2'),
@@ -78,7 +79,11 @@ class QuranDb {
         ),
     ];
 
-    final surahIds = ayahs.values.map((a) => a.surahId).toSet().toList()
+    final surahIds = {
+      for (final a in ayahs.values) a.surahId,
+      for (final l in lines)
+        if (l.surahId != null) l.surahId!,
+    }.toList()
       ..sort();
     final surahs = await _surahsByIds(surahIds);
 
@@ -172,6 +177,27 @@ class QuranDb {
       sajdah: r.readNullable<int>('sajdah'),
       textUthmani: r.read<String>('text_uthmani'),
     );
+  }
+
+  Future<List<AyahMeta>> ayahsOfSurah(int surahId) async {
+    final rows = await _db.customSelect(
+      'SELECT * FROM ayahs WHERE surah_id = ? ORDER BY ayah_num',
+      variables: [Variable.withInt(surahId)],
+    ).get();
+    return [
+      for (final r in rows)
+        AyahMeta(
+          id: r.read<int>('id'),
+          surahId: r.read<int>('surah_id'),
+          ayahNum: r.read<int>('ayah_num'),
+          page: r.read<int>('page'),
+          juz: r.read<int>('juz'),
+          hizb: r.read<int>('hizb'),
+          rub: r.read<int>('rub'),
+          sajdah: r.readNullable<int>('sajdah'),
+          textUthmani: r.read<String>('text_uthmani'),
+        ),
+    ];
   }
 
   Future<int?> pageOfSurah(int surahId) async {

@@ -5,6 +5,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/db/models.dart';
 import '../../core/settings/settings_providers.dart';
+import '../audio/mini_player.dart';
 import '../bookmarks/bookmarks_screen.dart';
 import '../navigation_index/index_screen.dart';
 import '../search/search_screen.dart';
@@ -12,6 +13,7 @@ import '../settings/settings_sheet.dart';
 import '../word_meaning/word_meaning_popup.dart';
 import 'adaptive/adaptive_page.dart';
 import 'ayah_action_sheet.dart';
+import 'mushaf/mushaf_page.dart';
 import 'reader_providers.dart';
 
 /// شاشة القراءة الرئيسية: تصفح صفحات المصحف الـ٦٠٤.
@@ -107,6 +109,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
     return Scaffold(
       backgroundColor: theme.paper,
+      bottomNavigationBar: const MiniPlayer(),
       body: controller == null
           ? const Center(child: CircularProgressIndicator())
           : PageView.builder(
@@ -117,12 +120,20 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 WordMeaningPopup.dismiss();
                 ref.read(currentPageProvider.notifier).set(index + 1);
               },
-              itemBuilder: (context, index) => AdaptivePage(
-                page: index + 1,
-                onWordTap: _onWordTap,
-                onAyahLongPress: _onAyahLongPress,
-                onChromeAction: _onChromeAction,
-              ),
+              itemBuilder: (context, index) =>
+                  ref.watch(readerModeProvider) == ReaderMode.mushaf
+                      ? MushafPage(
+                          page: index + 1,
+                          onWordTap: _onWordTap,
+                          onAyahLongPress: _onAyahLongPress,
+                          onChromeAction: _onChromeAction,
+                        )
+                      : AdaptivePage(
+                          page: index + 1,
+                          onWordTap: _onWordTap,
+                          onAyahLongPress: _onAyahLongPress,
+                          onChromeAction: _onChromeAction,
+                        ),
             ),
     );
   }

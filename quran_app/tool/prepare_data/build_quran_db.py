@@ -137,7 +137,7 @@ def load_chapters():
 # ---------------------------------------------------------------------------
 # 2. Verses + words, page by page
 # ---------------------------------------------------------------------------
-WORD_FIELDS = "text_qpc_hafs,code_v2,line_number,text_uthmani,char_type_name"
+WORD_FIELDS = "text_qpc_hafs,code_v2,v2_page,line_number,text_uthmani,char_type_name"
 VERSE_FIELDS = "text_uthmani,chapter_id,hizb_number,rub_el_hizb_number,juz_number,sajdah_number"
 
 
@@ -295,8 +295,9 @@ CREATE TABLE ayahs(
   text_plain TEXT NOT NULL);
 CREATE TABLE words(
   id INTEGER PRIMARY KEY, ayah_id INTEGER NOT NULL, pos INTEGER NOT NULL,
-  page INTEGER NOT NULL, line15 INTEGER, text_hafs TEXT NOT NULL,
-  text_v2 TEXT, text_uthmani TEXT, is_ayah_marker INTEGER NOT NULL DEFAULT 0);
+  page INTEGER NOT NULL, v2page INTEGER, line15 INTEGER,
+  text_hafs TEXT NOT NULL, text_v2 TEXT, text_uthmani TEXT,
+  is_ayah_marker INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE mushaf_lines(
   page INTEGER NOT NULL, line INTEGER NOT NULL, line_type TEXT NOT NULL,
   is_centered INTEGER NOT NULL DEFAULT 0, first_word_id INTEGER,
@@ -358,59 +359,63 @@ def build_db(chapters, pages, meanings, tafsir_texts):
                     continue
                 word_id += 1
                 word_rows.append((
-                    word_id, vid, w["position"], page, w.get("line_number"),
+                    word_id, vid, w["position"], page, w.get("v2_page"),
+                    w.get("line_number"),
                     w.get("text_qpc_hafs") or w.get("text_uthmani") or "",
                     w.get("code_v2"), w.get("text_uthmani"),
                     1 if ctype == "end" else 0,
                 ))
 
     cur.executemany("INSERT INTO ayahs VALUES(?,?,?,?,?,?,?,?,?,?)", ayah_rows)
-    cur.executemany("INSERT INTO words VALUES(?,?,?,?,?,?,?,?,?)", word_rows)
+    cur.executemany("INSERT INTO words VALUES(?,?,?,?,?,?,?,?,?,?)", word_rows)
     cur.executemany(
         "INSERT INTO juzs VALUES(?,?,?)",
         [(j, f"الجزء {JUZ_NAMES[j - 1]}", juz_first[j]) for j in sorted(juz_first)],
     )
 
-    # mushaf_lines: lines occupied by words; gaps at a surah start are
-    # surah_name / basmallah lines.
+    # mushaf_lines: lines occupied by words in the V2 (1421H) print —
+    # keyed by the word's v2page so glyphs always pair with their page font.
+    # gaps at a surah start are surah_name / basmallah lines.
     cur.execute("""
-      SELECT w.page, w.line15, MIN(w.id), MAX(w.id)
-      FROM words w WHERE w.line15 IS NOT NULL
-      GROUP BY w.page, w.line15 ORDER BY w.page, w.line15""")
+      SELECT w.v2page, w.line15, MIN(w.id), MAX(w.id)
+      FROM words w WHERE w.line15 IS NOT NULL AND w.v2page IS NOT NULL
+      GROUP BY w.v2page, w.line15 ORDER BY w.v2page, w.line15""")
     occupied = cur.fetchall()
     line_rows = []
     by_page = {}
     for page, line, first_w, last_w in occupied:
         by_page.setdefault(page, []).append((line, first_w, last_w))
+    # first word of every surah: its v2 page and line
+    cur.execute("""
+      SELECT a.surah_id, w.v2page, MIN(w.line15)
+      FROM words w JOIN ayahs a ON a.id = w.ayah_id
+      WHERE a.ayah_num = 1 AND w.pos = 1 AND w.v2page IS NOT NULL
+      GROUP BY a.surah_id""")
+    surah_starts = cur.fetchall()
+    starts_by_page = {}
+    for surah_id, page, first_line in surah_starts:
+        starts_by_page.setdefault(page, []).append((surah_id, first_line))
     for page, lines in by_page.items():
         present = {l for l, _, _ in lines}
-        # surahs that begin on this page
-        cur.execute(
-            """SELECT surah_id, MIN(id) FROM ayahs
-               WHERE page=? AND ayah_num=1 GROUP BY surah_id""", (page,))
-        starts = cur.fetchall()
         for line, first_w, last_w in lines:
             line_rows.append((page, line, "ayah", 0, first_w, last_w, None))
-        # header/basmala lines are the missing line numbers right before the
-        # first word line of each starting surah
-        for surah_id, first_ayah_id in starts:
-            cur2 = con.execute(
-                "SELECT MIN(line15) FROM words WHERE ayah_id=?", (first_ayah_id,))
-            first_line = cur2.fetchone()[0]
-            if first_line is None:
-                continue
+        for surah_id, first_line in starts_by_page.get(page, []):
             header_line = first_line - 2
             basmala_line = first_line - 1
-            if basmala_line >= 1 and basmala_line not in present:
-                if surah_id not in (1, 9) :
-                    line_rows.append((page, basmala_line, "basmallah", 1, None, None, surah_id))
+            if surah_id not in (1, 9):
+                if basmala_line >= 1 and basmala_line not in present:
+                    line_rows.append(
+                        (page, basmala_line, "basmallah", 1, None, None, surah_id))
                     present.add(basmala_line)
-            if header_line >= 1 and header_line not in present:
-                line_rows.append((page, header_line, "surah_name", 1, None, None, surah_id))
-                present.add(header_line)
-            elif basmala_line >= 1 and basmala_line not in present and surah_id in (1, 9):
-                line_rows.append((page, basmala_line, "surah_name", 1, None, None, surah_id))
-                present.add(basmala_line)
+                if header_line >= 1 and header_line not in present:
+                    line_rows.append(
+                        (page, header_line, "surah_name", 1, None, None, surah_id))
+                    present.add(header_line)
+            else:
+                if basmala_line >= 1 and basmala_line not in present:
+                    line_rows.append(
+                        (page, basmala_line, "surah_name", 1, None, None, surah_id))
+                    present.add(basmala_line)
     cur.executemany(
         "INSERT OR IGNORE INTO mushaf_lines VALUES(?,?,?,?,?,?,?)", line_rows)
 
