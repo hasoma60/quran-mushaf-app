@@ -174,6 +174,33 @@ class SettingsSheet extends ConsumerWidget {
                 ),
               );
             }),
+            const SizedBox(height: 4),
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(
+                'المصادر والتراخيص',
+                style: TextStyle(color: theme.uiText, fontSize: 14),
+              ),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'النص القرآني وخطوط مجمع الملك فهد لطباعة المصحف الشريف '
+                    '(برواية حفص عن عاصم) عبر quran.com وQUL.\n'
+                    'معاني الكلمات: «كلمات القرآن تفسير وبيان» للشيخ حسنين '
+                    'مخلوف — مشروع آيات، جامعة الملك سعود.\n'
+                    'التفسير الميسر — مجمع الملك فهد، وتفسير ابن كثير.\n'
+                    'التلاوات الصوتية: everyayah.com.\n'
+                    'هذا التطبيق للاستخدام الشخصي، وجميع الحقوق لأصحابها.',
+                    style: TextStyle(
+                      color: theme.uiText.withValues(alpha: 0.75),
+                      fontSize: 12,
+                      height: 1.7,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

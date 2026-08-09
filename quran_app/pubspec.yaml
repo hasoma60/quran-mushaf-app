@@ -66,6 +66,7 @@ dev_dependencies:
   build_runner: ^2.15.1
   drift_dev: ^2.34.0
   flutter_native_splash: ^2.4.8
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -80,6 +81,7 @@ flutter:
 
   assets:
     - assets/db/
+    - assets/fonts/qpc_v2/
 
   fonts:
     - family: HafsUthmanic
@@ -111,3 +113,9 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon.png"
+  adaptive_icon_background: "#9B1B1B"
+  adaptive_icon_foreground: "assets/icon.png"

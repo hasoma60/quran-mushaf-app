@@ -11,4 +11,4 @@
 [OK ] FTS 'انشقت' includes 84:1: True (expected True)
 [OK ] page 589 word count: 116
 [OK ] 589 starts with إذا السماء انشقت: اذا السماء انشقت
-[OK ] db size MB: 37.9
+[OK ] db size MB: 38.1
