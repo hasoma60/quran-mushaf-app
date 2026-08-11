@@ -65,18 +65,19 @@ class MushafTheme {
     brightness: Brightness.light,
   );
 
+  // نص أسود وشارات حمراء — كمصاحف الطباعة الحديثة (مرجع المستخدم).
   static const white = MushafTheme(
     id: 'white',
     nameAr: 'أبيض',
     paper: Color(0xFFFFFFFF),
     quranText: Color(0xFF111111),
-    marker: Color(0xFF00695C),
+    marker: Color(0xFFC62828),
     chromeBar: Color(0xFFF2F2F2),
     chromeText: Color(0xFF222222),
-    frame: Color(0xFF00695C),
+    frame: Color(0xFFC62828),
     frameFill: Color(0xFFF6F6F6),
     uiText: Color(0xFF111111),
-    highlight: Color(0x3300BFA5),
+    highlight: Color(0x33EF9A9A),
     glossedText: Color(0xFF0B5FA5),
     brightness: Brightness.light,
   );

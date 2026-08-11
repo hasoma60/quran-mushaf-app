@@ -46,13 +46,29 @@ Validation report: 114/6236/604/30, 83,665 words, both tafsirs cover 6236 ayahs.
 - Word tap hit-testing: single Text.rich per run + RenderParagraph
   getPositionForOffset + binary search over char ranges (no per-word widgets).
 
-## Status — v1.0 COMPLETE (all phases device-verified 2026-08-09)
+## Status — v1.1 (print-glyph adaptive mode, device-verified 2026-08-11)
 
-All features verified on emulator: adaptive reader (page 589 matches reference,
-drawn ayah-ring markers), exact mushaf mode (QCF2 fonts, v2page pairing, print-
-identical line breaks), word meanings popup, ayah sheet, tafsir (2 books),
-bookmarks/notes, search (FTS + page jump), audio (الحصري streamed, mini player,
-background service), themes/font slider/khatmah, release APK boots post-R8.
+All features verified on emulator: adaptive reader (page 589 matches reference),
+exact mushaf mode (QCF2 fonts, v2page pairing, print-identical line breaks),
+word meanings popup, ayah sheet, tafsir (2 books), bookmarks/notes, search
+(FTS + page jump), audio (الحصري streamed, mini player, background service),
+themes/font slider/khatmah, release APK boots post-R8.
+
+v1.1: adaptive mode now renders words with the print's own QCF2 page-font
+glyphs by default (نمط خط الآيات: «خط المصحف المطبوع», toggleable back to
+حفص الرقمي in settings). Per-word fontFamily = QCF_P{v2page} inside one
+Text.rich; ornate ayah rosettes (digits included) come from the glyphs, so
+useDrawnMarkers is off in that path; QCF codepoints are Presentation-Forms
+range (bidi AL) so RTL flow/justify works; separators are root-styled spans
+(page fonts may lack the space glyph). Fonts preloaded via
+pageGlyphFontsProvider (falls back to Hafs if a font file is missing).
+Print-glyph size compensated ×1.18, lineHeight 1.7. White theme markers now
+red (0xFFC62828) to match modern print mushafs.
+
+Rasm verified: tool/prepare_data/verify_rasm.py cross-checks all 77,430 words
+vs Tanzil at skeleton level — zero real differences (3 known encoding-
+convention flags: 11:13, 12:39/41, 37:130 segmentation; displayed text matches
+the Madani print in all).
 
 Release: `release/Mushaf-S25Ultra.apk` (arm64-v8a, ~164MB, everything bundled).
 Remaining ideas (not started): word-level audio segments, lite flavor with

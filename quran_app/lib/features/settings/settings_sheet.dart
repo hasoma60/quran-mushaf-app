@@ -131,6 +131,25 @@ class SettingsSheet extends ConsumerWidget {
                   ref.read(readerModeProvider.notifier).set(s.first),
             ),
             const SizedBox(height: 16),
+            Text('نمط خط الآيات (القراءة المتكيفة)',
+                style: TextStyle(color: theme.uiText)),
+            const SizedBox(height: 8),
+            SegmentedButton<QuranFontStyle>(
+              segments: const [
+                ButtonSegment(
+                  value: QuranFontStyle.print,
+                  label: Text('خط المصحف المطبوع'),
+                ),
+                ButtonSegment(
+                  value: QuranFontStyle.hafs,
+                  label: Text('حفص الرقمي'),
+                ),
+              ],
+              selected: {ref.watch(quranFontStyleProvider)},
+              onSelectionChanged: (s) =>
+                  ref.read(quranFontStyleProvider.notifier).set(s.first),
+            ),
+            const SizedBox(height: 16),
             Text('حجم الخط', style: TextStyle(color: theme.uiText)),
             Row(
               children: [

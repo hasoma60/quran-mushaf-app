@@ -35,10 +35,15 @@ class QuranTextRun extends StatefulWidget {
     this.textColor,
     this.useDrawnMarkers = true,
     this.glossedWordIds = const {},
+    this.fontFamilies,
   });
 
   final List<PageWord> words;
   final List<String> displayTexts;
+
+  /// خط كل كلمة على حدة (خطوط صفحات المصحف المطبوعة) —
+  /// null للكلمة يعني وراثة [fontFamily] العام.
+  final List<String?>? fontFamilies;
   final double fontSize;
   final MushafTheme theme;
   final int? highlightedAyahId;
@@ -87,9 +92,10 @@ class _QuranTextRunState extends State<QuranTextRun> {
     for (var i = 0; i < widget.words.length; i++) {
       final word = widget.words[i];
       final text = widget.displayTexts[i];
+      final family = widget.fontFamilies?[i];
       final isMarked =
           word.isAyahMarker && widget.markedAyahIds.contains(word.ayahId);
-      if (word.isAyahMarker && widget.useDrawnMarkers) {
+      if (word.isAyahMarker && widget.useDrawnMarkers && family == null) {
         // أرقام نصية صغيرة والحلقة المزخرفة تُرسم خلفها.
         final digitScale =
             text.length >= 3 ? 0.52 : (text.length == 2 ? 0.64 : 0.76);
@@ -115,18 +121,26 @@ class _QuranTextRunState extends State<QuranTextRun> {
       final isGlossed =
           !word.isAyahMarker && widget.glossedWordIds.contains(word.id);
       children.add(TextSpan(
-        text: '$text${widget.separator}',
+        text: text,
         style: word.isAyahMarker
             ? TextStyle(
                 color: widget.theme.marker,
                 fontSize: widget.fontSize * widget.markerScale,
+                fontFamily: family,
                 decoration: isMarked ? TextDecoration.underline : null,
                 decorationColor: widget.theme.marker,
               )
             : (isGlossed
-                ? TextStyle(color: widget.theme.glossedText)
-                : null),
+                ? TextStyle(
+                    color: widget.theme.glossedText, fontFamily: family)
+                : (family == null
+                    ? null
+                    : TextStyle(fontFamily: family))),
       ));
+      // الفاصل بنمط المقطع العام — خطوط الصفحات قد لا تحوي حرف المسافة.
+      if (widget.separator.isNotEmpty) {
+        children.add(TextSpan(text: widget.separator));
+      }
       buffer.write(widget.separator);
     }
     return TextSpan(

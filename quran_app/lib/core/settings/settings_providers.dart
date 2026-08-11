@@ -65,6 +65,30 @@ class ReaderModeNotifier extends Notifier<ReaderMode> {
 final readerModeProvider =
     NotifierProvider<ReaderModeNotifier, ReaderMode>(ReaderModeNotifier.new);
 
+/// خط النص القرآني في وضع القراءة المتكيفة:
+/// [print] حروف خط المصحف المطبوع نفسها (خط عثمان طه، خطوط صفحات مجمع
+/// الملك فهد) — [hafs] خط حفص الرقمي العام.
+enum QuranFontStyle { print, hafs }
+
+class QuranFontStyleNotifier extends Notifier<QuranFontStyle> {
+  static const _key = 'quranFontStyle';
+
+  @override
+  QuranFontStyle build() =>
+      ref.read(sharedPrefsProvider).getString(_key) == 'hafs'
+          ? QuranFontStyle.hafs
+          : QuranFontStyle.print;
+
+  void set(QuranFontStyle style) {
+    state = style;
+    ref.read(sharedPrefsProvider).setString(_key, style.name);
+  }
+}
+
+final quranFontStyleProvider =
+    NotifierProvider<QuranFontStyleNotifier, QuranFontStyle>(
+        QuranFontStyleNotifier.new);
+
 /// تمييز الكلمات التي لها شرح بلون مختلف.
 class HighlightGlossedNotifier extends Notifier<bool> {
   static const _key = 'highlightGlossed';
