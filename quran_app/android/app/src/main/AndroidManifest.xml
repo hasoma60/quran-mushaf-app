@@ -3,9 +3,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
-    <!-- تذكير الأذكار: إشعارات مجدولة تعود بعد إعادة التشغيل. -->
+    <!-- تذكير الأذكار: إشعارات مجدولة تعود بعد إعادة التشغيل، وتصل في
+         وقتها بدقة (USE_EXACT_ALARM يُمنح تلقائيًا لميزات المنبه اليومي). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <application
         android:label="المصحف"
         android:name="${applicationName}"

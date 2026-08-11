@@ -147,7 +147,7 @@ class RemindersSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'قد يتأخر التنبيه دقائق قليلة توفيرًا للبطارية.',
+              'يصلك التنبيه يوميًا في الوقت المحدد.',
               style: TextStyle(
                 fontSize: 12,
                 color: theme.uiText.withValues(alpha: 0.5),

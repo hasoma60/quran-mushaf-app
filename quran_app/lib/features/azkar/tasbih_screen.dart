@@ -199,14 +199,22 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen> {
                               color: theme.uiText,
                             ),
                           ),
-                          if (target != null)
+                          if (target != null) ...[
                             Text(
-                              'الجولة ${toArabicDigits(round)} · ${toArabicDigits(inRound)} من ${toArabicDigits(target)}',
+                              'الجولة ${toArabicDigits(round)}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: theme.uiText.withValues(alpha: 0.6),
                               ),
                             ),
+                            Text(
+                              '${toArabicDigits(inRound)} من ${toArabicDigits(target)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: theme.uiText.withValues(alpha: 0.5),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

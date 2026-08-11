@@ -10,8 +10,9 @@ import '../../core/settings/settings_providers.dart';
 /// جدولة تذكير أذكار الصباح والمساء (إشعارات محلية يومية).
 ///
 /// خدمة ساكنة بلا ref: تُهيّأ في main قبل تشغيل التطبيق، وتقرأ الإعدادات
-/// من prefs مباشرة عند كل مزامنة. الجدولة غير الدقيقة (inexact) تكفي
-/// للتذكير وتتجنب إذن المنبهات الدقيقة في أندرويد ١٤+.
+/// من prefs مباشرة عند كل مزامنة. نمط alarmClock يضمن وصول التنبيه في
+/// وقته (لا تجميع ولا تأجيل في وضع السكون) دون الحاجة لإذن المنبهات
+/// الدقيقة — تحقق ميداني: inexact أجّل التسليم حتى ساعة كاملة.
 class AzkarReminders {
   AzkarReminders._();
 
@@ -106,16 +107,26 @@ class AzkarReminders {
       await _plugin.cancel(id: id);
       return;
     }
-    await _plugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: _nextInstanceOf(minutes),
-      notificationDetails: const NotificationDetails(android: _androidDetails),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-      payload: chapterId == null ? '' : 'azkar:$chapterId',
-    );
+    Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: _nextInstanceOf(minutes),
+          notificationDetails:
+              const NotificationDetails(android: _androidDetails),
+          androidScheduleMode: mode,
+          matchDateTimeComponents: DateTimeComponents.time,
+          payload: chapterId == null ? '' : 'azkar:$chapterId',
+        );
+    try {
+      await schedule(AndroidScheduleMode.alarmClock);
+    } catch (_) {
+      // جهاز يرفض المنبه الدقيق رغم USE_EXACT_ALARM — تذكير تقريبي
+      // (قد يتأخر) أفضل من لا شيء، ولا نُسقط بقية المزامنة.
+      try {
+        await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+      } catch (_) {}
+    }
   }
 
   /// أقرب موعد قادم للساعة المعطاة (دقائق منذ منتصف الليل) بتوقيت الجهاز.
