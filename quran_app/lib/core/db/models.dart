@@ -121,6 +121,38 @@ class TafsirEntry {
   final String text;
 }
 
+/// باب من أبواب حصن المسلم (azkar.db).
+class AzkarChapter {
+  const AzkarChapter({
+    required this.id,
+    required this.name,
+    required this.sort,
+  });
+
+  final int id;
+  final String name;
+  final int sort;
+}
+
+/// ذكر واحد داخل باب (azkar.db).
+class AzkarItem {
+  const AzkarItem({
+    required this.id,
+    required this.chapterId,
+    required this.sort,
+    required this.text,
+    required this.count,
+  });
+
+  final int id;
+  final int chapterId;
+  final int sort;
+  final String text;
+
+  /// عدد مرات التكرار المطلوبة.
+  final int count;
+}
+
 /// كل ما تحتاجه صفحة واحدة من المصحف للعرض.
 class QuranPageData {
   const QuranPageData({

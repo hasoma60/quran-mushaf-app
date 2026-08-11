@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/arabic/arabic_normalizer.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/db/models.dart';
+import '../azkar/azkar_providers.dart';
 
 /// نتائج البحث الشامل.
 class SearchResults {
@@ -11,6 +12,7 @@ class SearchResults {
     this.surahs = const [],
     this.tafsir = const [],
     this.notes = const [],
+    this.azkar = const [],
     this.pageJump,
   });
 
@@ -18,6 +20,9 @@ class SearchResults {
   final List<Surah> surahs;
   final List<({TafsirEntry entry, String bookName, String snippet})> tafsir;
   final List<({int noteId, int ayahId, String body})> notes;
+
+  /// مطابقات الأذكار: snippet فارغ يعني مطابقة اسم الباب نفسه.
+  final List<({int chapterId, String chapterName, String snippet})> azkar;
   final int? pageJump;
 
   bool get isEmpty =>
@@ -25,6 +30,7 @@ class SearchResults {
       surahs.isEmpty &&
       tafsir.isEmpty &&
       notes.isEmpty &&
+      azkar.isEmpty &&
       pageJump == null;
 }
 
@@ -103,11 +109,35 @@ final searchResultsProvider = FutureProvider<SearchResults>((ref) async {
     for (final n in noteRows) (noteId: n.id, ayahId: n.ayahId, body: n.body),
   ];
 
+  // الأذكار: مطابقة أسماء الأبواب أولًا ثم نص الأذكار (FTS)، بلا تكرار.
+  final azkarDb = ref.watch(azkarDbProvider);
+  final azkarChapters = await azkarDb.allChapters();
+  final chapterNames = {for (final c in azkarChapters) c.id: c.name};
+  final azkar = <({int chapterId, String chapterName, String snippet})>[];
+  final seenChapters = <int>{};
+  for (final c in azkarChapters) {
+    if (normalizeArabic(c.name).contains(normalized)) {
+      azkar.add((chapterId: c.id, chapterName: c.name, snippet: ''));
+      seenChapters.add(c.id);
+    }
+  }
+  final azkarHits = await azkarDb.searchAzkar(fts, limit: 15);
+  for (final hit in azkarHits) {
+    if (seenChapters.add(hit.chapterId)) {
+      azkar.add((
+        chapterId: hit.chapterId,
+        chapterName: chapterNames[hit.chapterId] ?? '',
+        snippet: hit.snippet,
+      ));
+    }
+  }
+
   return SearchResults(
     ayahs: ayahs,
     surahs: surahMatches,
     tafsir: tafsir,
     notes: notes,
+    azkar: azkar,
     pageJump: pageJump,
   );
 });

@@ -45,14 +45,32 @@ class DownloadedAudio extends Table {
   Set<Column> get primaryKey => {reciterId, surah};
 }
 
-@DriftDatabase(tables: [Bookmarks, Notes, ReadingState, DownloadedAudio])
+/// أبواب الأذكار المفضلة (حصن المسلم).
+class AzkarFavorites extends Table {
+  IntColumn get chapterId => integer()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {chapterId};
+}
+
+@DriftDatabase(
+    tables: [Bookmarks, Notes, ReadingState, DownloadedAudio, AzkarFavorites])
 class UserDb extends _$UserDb {
   UserDb(File file) : super(NativeDatabase.createInBackground(file));
 
   UserDb.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(azkarFavorites);
+        },
+      );
 
   // -------------------------------------------------------------------------
   // العلامات
@@ -122,6 +140,30 @@ class UserDb extends _$UserDb {
   Future<List<Note>> searchNotes(String query) {
     final q = '%${normalizeArabic(query)}%';
     return (select(notes)..where((n) => n.bodyPlain.like(q))).get();
+  }
+
+  // -------------------------------------------------------------------------
+  // الأذكار المفضلة
+  // -------------------------------------------------------------------------
+
+  Stream<Set<int>> watchAzkarFavoriteIds() => select(azkarFavorites)
+      .watch()
+      .map((rows) => rows.map((f) => f.chapterId).toSet());
+
+  /// يعيد true إذا أُضيف الباب للمفضلة، وfalse إذا أُزيل.
+  Future<bool> toggleAzkarFavorite(int chapterId) async {
+    final existing = await (select(azkarFavorites)
+          ..where((f) => f.chapterId.equals(chapterId)))
+        .get();
+    if (existing.isEmpty) {
+      await into(azkarFavorites)
+          .insert(AzkarFavoritesCompanion.insert(chapterId: Value(chapterId)));
+      return true;
+    }
+    await (delete(azkarFavorites)
+          ..where((f) => f.chapterId.equals(chapterId)))
+        .go();
+    return false;
   }
 
   // -------------------------------------------------------------------------

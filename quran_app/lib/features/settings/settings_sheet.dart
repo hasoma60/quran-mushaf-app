@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/arabic/arabic_digits.dart';
 import '../../core/settings/settings_providers.dart';
 import '../../core/theme/mushaf_theme.dart';
+import '../azkar/reminders_sheet.dart';
 import '../reader/reader_providers.dart';
 
 /// ورقة الإعدادات: السمة، حجم الخط، إبقاء الشاشة مضاءة.
@@ -189,6 +190,21 @@ class SettingsSheet extends ConsumerWidget {
               activeThumbColor: theme.glossedText,
               onChanged: (v) =>
                   ref.read(highlightGlossedProvider.notifier).set(v),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading:
+                  Icon(Icons.notifications_active_outlined, color: theme.marker),
+              title: Text('تذكير الأذكار',
+                  style: TextStyle(color: theme.uiText)),
+              subtitle: Text(
+                'تنبيه يومي بأذكار الصباح والمساء',
+                style: TextStyle(
+                    color: theme.uiText.withValues(alpha: 0.6), fontSize: 12),
+              ),
+              trailing: Icon(Icons.chevron_left,
+                  color: theme.uiText.withValues(alpha: 0.5)),
+              onTap: () => showRemindersSheet(context, ref),
             ),
             const SizedBox(height: 8),
             Builder(builder: (context) {

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/arabic/arabic_digits.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/settings/settings_providers.dart';
+import '../azkar/azkar_screen.dart';
 import '../reader/reader_providers.dart';
 
 /// يفتح السورة عند آخر موضع قراءة داخلها إن وُجد، وإلا عند أولها.
@@ -23,7 +24,7 @@ class IndexScreen extends ConsumerWidget {
     final theme = ref.watch(mushafThemeProvider);
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         backgroundColor: theme.paper,
         appBar: AppBar(
@@ -38,11 +39,12 @@ class IndexScreen extends ConsumerWidget {
               Tab(text: 'السور'),
               Tab(text: 'الأجزاء'),
               Tab(text: 'صفحة'),
+              Tab(text: 'الأذكار'),
             ],
           ),
         ),
         body: const TabBarView(
-          children: [_SurahTab(), _JuzTab(), _PageTab()],
+          children: [_SurahTab(), _JuzTab(), _PageTab(), AzkarChaptersBody()],
         ),
       ),
     );
