@@ -121,3 +121,116 @@ class KeepAwakeNotifier extends Notifier<bool> {
 
 final keepAwakeProvider =
     NotifierProvider<KeepAwakeNotifier, bool>(KeepAwakeNotifier.new);
+
+/// الانتقال التلقائي للذكر التالي عند اكتمال العدد.
+class AzkarAutoAdvanceNotifier extends Notifier<bool> {
+  static const _key = 'azkarAutoAdvance';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_key) ?? true;
+
+  void set(bool value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setBool(_key, value);
+  }
+}
+
+final azkarAutoAdvanceProvider =
+    NotifierProvider<AzkarAutoAdvanceNotifier, bool>(
+        AzkarAutoAdvanceNotifier.new);
+
+/// اهتزاز السبحة وعدّاد الأذكار عند كل لمسة.
+class TasbihVibrateNotifier extends Notifier<bool> {
+  static const _key = 'tasbihVibrate';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_key) ?? true;
+
+  void set(bool value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setBool(_key, value);
+  }
+}
+
+final tasbihVibrateProvider =
+    NotifierProvider<TasbihVibrateNotifier, bool>(TasbihVibrateNotifier.new);
+
+/// إعدادات تذكير الأذكار — المفاتيح عامة لتقرأها خدمة الجدولة من prefs مباشرة.
+class AzkarReminderKeys {
+  static const morningOn = 'morningReminderOn';
+  static const morningMin = 'morningReminderMin';
+  static const eveningOn = 'eveningReminderOn';
+  static const eveningMin = 'eveningReminderMin';
+
+  /// ٦:٠٠ ص و٥:٠٠ م افتراضيًا (بالدقائق منذ منتصف الليل).
+  static const morningDefault = 360;
+  static const eveningDefault = 1020;
+}
+
+/// تفعيل تذكير أذكار الصباح.
+class MorningReminderEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.read(sharedPrefsProvider).getBool(AzkarReminderKeys.morningOn) ??
+      false;
+
+  void set(bool value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setBool(AzkarReminderKeys.morningOn, value);
+  }
+}
+
+final morningReminderEnabledProvider =
+    NotifierProvider<MorningReminderEnabledNotifier, bool>(
+        MorningReminderEnabledNotifier.new);
+
+/// وقت تذكير الصباح (دقائق منذ منتصف الليل).
+class MorningReminderMinutesNotifier extends Notifier<int> {
+  @override
+  int build() =>
+      ref.read(sharedPrefsProvider).getInt(AzkarReminderKeys.morningMin) ??
+      AzkarReminderKeys.morningDefault;
+
+  void set(int value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setInt(AzkarReminderKeys.morningMin, value);
+  }
+}
+
+final morningReminderMinutesProvider =
+    NotifierProvider<MorningReminderMinutesNotifier, int>(
+        MorningReminderMinutesNotifier.new);
+
+/// تفعيل تذكير أذكار المساء.
+class EveningReminderEnabledNotifier extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.read(sharedPrefsProvider).getBool(AzkarReminderKeys.eveningOn) ??
+      false;
+
+  void set(bool value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setBool(AzkarReminderKeys.eveningOn, value);
+  }
+}
+
+final eveningReminderEnabledProvider =
+    NotifierProvider<EveningReminderEnabledNotifier, bool>(
+        EveningReminderEnabledNotifier.new);
+
+/// وقت تذكير المساء (دقائق منذ منتصف الليل).
+class EveningReminderMinutesNotifier extends Notifier<int> {
+  @override
+  int build() =>
+      ref.read(sharedPrefsProvider).getInt(AzkarReminderKeys.eveningMin) ??
+      AzkarReminderKeys.eveningDefault;
+
+  void set(int value) {
+    state = value;
+    ref.read(sharedPrefsProvider).setInt(AzkarReminderKeys.eveningMin, value);
+  }
+}
+
+final eveningReminderMinutesProvider =
+    NotifierProvider<EveningReminderMinutesNotifier, int>(
+        EveningReminderMinutesNotifier.new);

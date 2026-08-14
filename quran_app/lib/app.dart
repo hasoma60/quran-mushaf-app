@@ -3,7 +3,21 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/settings/settings_providers.dart';
+import 'features/azkar/azkar_reader_screen.dart';
+import 'features/azkar/azkar_utils.dart';
 import 'features/reader/reader_screen.dart';
+
+/// مفتاح الملاح الجذري — تستخدمه إشعارات تذكير الأذكار للتنقل بلا سياق.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// يفتح باب الأذكار المشار إليه في حمولة إشعار `azkar:<id>`.
+void openAzkarPayload(String payload) {
+  final chapterId = parseAzkarPayload(payload);
+  if (chapterId == null) return;
+  rootNavigatorKey.currentState?.push(MaterialPageRoute(
+    builder: (_) => AzkarReaderScreen(chapterId: chapterId),
+  ));
+}
 
 /// جذر التطبيق: عربي بالكامل، اتجاه من اليمين إلى اليسار.
 class QuranApp extends ConsumerWidget {
@@ -15,6 +29,7 @@ class QuranApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'المصحف',
+      navigatorKey: rootNavigatorKey,
       debugShowCheckedModeBanner: false,
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],

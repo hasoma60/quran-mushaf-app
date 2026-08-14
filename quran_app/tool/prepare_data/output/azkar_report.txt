@@ -1,0 +1,11 @@
+azkar.db validation PASSED
+[OK ] chapters >= 120 (132)
+[OK ] items >= 250 (267)
+[OK ] no empty texts (0 empty)
+[OK ] all counts >= 1 (0 bad)
+[OK ] no orphan items (0)
+[OK ] fts rows == items (267)
+[OK ] snippet() works (('((<اللهم> بك اصبحنا، وبك امسينا ، وبك نحيا، وبك نموت واليك..',))
+[OK ] morning chapter resolvable [(1, 'أذكار الصباح والمساء')]
+[OK ] evening chapter resolvable [(1, 'أذكار الصباح والمساء')]
+count histogram: [(1, 247), (3, 9), (4, 1), (10, 4), (33, 1), (100, 5)]

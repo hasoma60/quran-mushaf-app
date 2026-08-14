@@ -1199,6 +1199,209 @@ class DownloadedAudioCompanion extends UpdateCompanion<DownloadedAudioData> {
   }
 }
 
+class $AzkarFavoritesTable extends AzkarFavorites
+    with TableInfo<$AzkarFavoritesTable, AzkarFavorite> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AzkarFavoritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<int> chapterId = GeneratedColumn<int>(
+    'chapter_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [chapterId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'azkar_favorites';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AzkarFavorite> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {chapterId};
+  @override
+  AzkarFavorite map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AzkarFavorite(
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AzkarFavoritesTable createAlias(String alias) {
+    return $AzkarFavoritesTable(attachedDatabase, alias);
+  }
+}
+
+class AzkarFavorite extends DataClass implements Insertable<AzkarFavorite> {
+  final int chapterId;
+  final DateTime createdAt;
+  const AzkarFavorite({required this.chapterId, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['chapter_id'] = Variable<int>(chapterId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  AzkarFavoritesCompanion toCompanion(bool nullToAbsent) {
+    return AzkarFavoritesCompanion(
+      chapterId: Value(chapterId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory AzkarFavorite.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AzkarFavorite(
+      chapterId: serializer.fromJson<int>(json['chapterId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'chapterId': serializer.toJson<int>(chapterId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  AzkarFavorite copyWith({int? chapterId, DateTime? createdAt}) =>
+      AzkarFavorite(
+        chapterId: chapterId ?? this.chapterId,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  AzkarFavorite copyWithCompanion(AzkarFavoritesCompanion data) {
+    return AzkarFavorite(
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AzkarFavorite(')
+          ..write('chapterId: $chapterId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(chapterId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AzkarFavorite &&
+          other.chapterId == this.chapterId &&
+          other.createdAt == this.createdAt);
+}
+
+class AzkarFavoritesCompanion extends UpdateCompanion<AzkarFavorite> {
+  final Value<int> chapterId;
+  final Value<DateTime> createdAt;
+  const AzkarFavoritesCompanion({
+    this.chapterId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  AzkarFavoritesCompanion.insert({
+    this.chapterId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  static Insertable<AzkarFavorite> custom({
+    Expression<int>? chapterId,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (chapterId != null) 'chapter_id': chapterId,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  AzkarFavoritesCompanion copyWith({
+    Value<int>? chapterId,
+    Value<DateTime>? createdAt,
+  }) {
+    return AzkarFavoritesCompanion(
+      chapterId: chapterId ?? this.chapterId,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<int>(chapterId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AzkarFavoritesCompanion(')
+          ..write('chapterId: $chapterId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$UserDb extends GeneratedDatabase {
   _$UserDb(QueryExecutor e) : super(e);
   $UserDbManager get managers => $UserDbManager(this);
@@ -1208,6 +1411,7 @@ abstract class _$UserDb extends GeneratedDatabase {
   late final $DownloadedAudioTable downloadedAudio = $DownloadedAudioTable(
     this,
   );
+  late final $AzkarFavoritesTable azkarFavorites = $AzkarFavoritesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1217,6 +1421,7 @@ abstract class _$UserDb extends GeneratedDatabase {
     notes,
     readingState,
     downloadedAudio,
+    azkarFavorites,
   ];
 }
 
@@ -1917,6 +2122,143 @@ typedef $$DownloadedAudioTableProcessedTableManager =
       DownloadedAudioData,
       PrefetchHooks Function()
     >;
+typedef $$AzkarFavoritesTableCreateCompanionBuilder =
+    AzkarFavoritesCompanion Function({
+      Value<int> chapterId,
+      Value<DateTime> createdAt,
+    });
+typedef $$AzkarFavoritesTableUpdateCompanionBuilder =
+    AzkarFavoritesCompanion Function({
+      Value<int> chapterId,
+      Value<DateTime> createdAt,
+    });
+
+class $$AzkarFavoritesTableFilterComposer
+    extends Composer<_$UserDb, $AzkarFavoritesTable> {
+  $$AzkarFavoritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AzkarFavoritesTableOrderingComposer
+    extends Composer<_$UserDb, $AzkarFavoritesTable> {
+  $$AzkarFavoritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AzkarFavoritesTableAnnotationComposer
+    extends Composer<_$UserDb, $AzkarFavoritesTable> {
+  $$AzkarFavoritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$AzkarFavoritesTableTableManager
+    extends
+        RootTableManager<
+          _$UserDb,
+          $AzkarFavoritesTable,
+          AzkarFavorite,
+          $$AzkarFavoritesTableFilterComposer,
+          $$AzkarFavoritesTableOrderingComposer,
+          $$AzkarFavoritesTableAnnotationComposer,
+          $$AzkarFavoritesTableCreateCompanionBuilder,
+          $$AzkarFavoritesTableUpdateCompanionBuilder,
+          (
+            AzkarFavorite,
+            BaseReferences<_$UserDb, $AzkarFavoritesTable, AzkarFavorite>,
+          ),
+          AzkarFavorite,
+          PrefetchHooks Function()
+        > {
+  $$AzkarFavoritesTableTableManager(_$UserDb db, $AzkarFavoritesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AzkarFavoritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AzkarFavoritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AzkarFavoritesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> chapterId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AzkarFavoritesCompanion(
+                chapterId: chapterId,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> chapterId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => AzkarFavoritesCompanion.insert(
+                chapterId: chapterId,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AzkarFavoritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDb,
+      $AzkarFavoritesTable,
+      AzkarFavorite,
+      $$AzkarFavoritesTableFilterComposer,
+      $$AzkarFavoritesTableOrderingComposer,
+      $$AzkarFavoritesTableAnnotationComposer,
+      $$AzkarFavoritesTableCreateCompanionBuilder,
+      $$AzkarFavoritesTableUpdateCompanionBuilder,
+      (
+        AzkarFavorite,
+        BaseReferences<_$UserDb, $AzkarFavoritesTable, AzkarFavorite>,
+      ),
+      AzkarFavorite,
+      PrefetchHooks Function()
+    >;
 
 class $UserDbManager {
   final _$UserDb _db;
@@ -1929,4 +2271,6 @@ class $UserDbManager {
       $$ReadingStateTableTableManager(_db, _db.readingState);
   $$DownloadedAudioTableTableManager get downloadedAudio =>
       $$DownloadedAudioTableTableManager(_db, _db.downloadedAudio);
+  $$AzkarFavoritesTableTableManager get azkarFavorites =>
+      $$AzkarFavoritesTableTableManager(_db, _db.azkarFavorites);
 }

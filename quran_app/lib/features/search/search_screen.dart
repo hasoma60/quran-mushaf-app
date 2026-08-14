@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/arabic/arabic_digits.dart';
 import '../../core/db/db_providers.dart';
 import '../../core/settings/settings_providers.dart';
+import '../azkar/azkar_reader_screen.dart';
 import '../reader/adaptive/page_segments.dart';
 import '../reader/reader_providers.dart';
 import '../tafsir/tafsir_sheet.dart';
@@ -62,7 +63,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           textDirection: TextDirection.rtl,
           style: TextStyle(color: theme.chromeText, fontSize: 18),
           decoration: InputDecoration(
-            hintText: 'ابحث في القرآن والتفسير والملاحظات...',
+            hintText: 'ابحث في القرآن والتفسير والأذكار...',
             hintStyle: TextStyle(
               color: theme.chromeText.withValues(alpha: 0.6),
               fontSize: 15,
@@ -156,6 +157,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       await showTafsirSheet(
                           context, ref, hit.entry.fromAyahId);
                     },
+                  ),
+              ],
+              if (r.azkar.isNotEmpty) ...[
+                _SectionTitle('الأذكار', theme.uiText),
+                for (final hit in r.azkar)
+                  ListTile(
+                    leading:
+                        Icon(Icons.auto_awesome_outlined, color: theme.marker),
+                    title: Text(
+                      hit.snippet.isEmpty ? hit.chapterName : hit.snippet,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: TextDirection.rtl,
+                    ),
+                    subtitle:
+                        hit.snippet.isEmpty ? null : Text(hit.chapterName),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AzkarReaderScreen(chapterId: hit.chapterId),
+                      ),
+                    ),
                   ),
               ],
               if (r.notes.isNotEmpty) ...[
