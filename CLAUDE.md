@@ -129,6 +129,13 @@ real device.
 
 ## Workflow
 
+- GitHub: `https://github.com/hasoma60/quran-mushaf-app` (public, origin, gh
+  account hasoma60). History was rewritten 2026-08-14 with git-filter-repo to
+  strip release APKs (>100MB blobs, GitHub hard limit) — release APKs are now
+  gitignored (`release/*.apk`) and distributed as GitHub Release assets
+  (v1.2.0 = Mushaf-S25Ultra arm64 APK, 169MB; releases allow up to 2GB).
+  Pre-rewrite backup: `C:\Users\ho320\quran-repo-backup-pre-rewrite.bundle`
+  (delete once confident).
 - Feature branches; currently `feature/foundation`. Commit identity:
   Hossam <hossam.ahmed.amir@gmail.com>.
 - Emulator: `S23Ultra_API_34` (emulator-5554). adb at
